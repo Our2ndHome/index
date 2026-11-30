@@ -324,13 +324,16 @@
       padding: 10px 4px;
       font-size: 9px;
       font-weight: 800;
+      line-height: 1.15;
       text-transform: uppercase;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 4px;
       text-align: center;
+      word-break: break-word;
     }
     .sound-pad:hover { border-color: #ace600; background: #27272a; }
     .sound-pad:active { transform: scale(0.97); }
@@ -469,7 +472,7 @@
           <button class="btn btn-lime" onclick="sendManualDonation()">🚀 SKICKA DONATION</button>
         </div>
 
-        <!-- 4. SOUNDBOARD (9 CUSTOM SOUNDS) -->
+        <!-- 4. SOUNDBOARD (16 CUSTOM SOUNDS) -->
         <div class="mod-card">
           <div class="card-title">
             <span>🔊 LJUDBRÄDA</span>
@@ -497,6 +500,13 @@
             <button class="sound-pad" onclick="playSound('aglab_skrattar')"><span>😂</span><span>AGLab Skrattar</span></button>
             <button class="sound-pad" onclick="playSound('oh')"><span>😮</span><span>Oh</span></button>
             <button class="sound-pad" onclick="playSound('fuckedup')"><span>💀</span><span>Fucked Up</span></button>
+            <button class="sound-pad" onclick="playSound('qvartis_gloryhole')"><span>🕳️</span><span>Qvartis Gloryhole</span></button>
+            <button class="sound-pad" onclick="playSound('durkadurk')"><span>🎶</span><span>Don't Drop That</span></button>
+            <button class="sound-pad" onclick="playSound('thank_you')"><span>🙏</span><span>Thank You</span></button>
+            <button class="sound-pad" onclick="playSound('aw')"><span>🥺</span><span>Aw</span></button>
+            <button class="sound-pad" onclick="playSound('thankyou_sb')"><span>💛</span><span>Thank You 2</span></button>
+            <button class="sound-pad" onclick="playSound('they_ask')"><span>😔</span><span>How You Are</span></button>
+            <button class="sound-pad" onclick="playSound('trumpet')"><span>🎺</span><span>Trumpet</span></button>
           </div>
         </div>
 
