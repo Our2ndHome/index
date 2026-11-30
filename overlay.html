@@ -341,7 +341,14 @@
       mrb_ohno: `${SOUNDS_FOLDER}/mrb_ohno_soundboard.mp3`,
       aglab_skrattar: `${SOUNDS_FOLDER}/AGLabSkrattar.mp3`,
       oh: `${SOUNDS_FOLDER}/oh_soundboard.mp3`,
-      fuckedup: `${SOUNDS_FOLDER}/fuckedup_soundboard.mp3`
+      fuckedup: `${SOUNDS_FOLDER}/fuckedup_soundboard.mp3`,
+      qvartis_gloryhole: `${SOUNDS_FOLDER}/QvartisGloryhole_soundboard.mp3`,
+      durkadurk: `${SOUNDS_FOLDER}/dontdropthatdurkadurkindian_soundboard.mp3`,
+      thank_you: `${SOUNDS_FOLDER}/${encodeURIComponent('Thank you.mp3')}`,
+      aw: `${SOUNDS_FOLDER}/Aw_soundboard.mp3`,
+      thankyou_sb: `${SOUNDS_FOLDER}/Thankyou_soundboard.mp3`,
+      they_ask: `${SOUNDS_FOLDER}/theyaskyouhowyouare_soundboard.mp3`,
+      trumpet: `${SOUNDS_FOLDER}/trumpet_soundboard.mp3`
     };
 
     const soundFileList = CUSTOM_SOUND_FILES.map(f => `${SOUNDS_FOLDER}/${f}`);
@@ -376,12 +383,7 @@
         SOUND_SUB_BITS_FOLLOW,
         SOUND_UTMANING_CUSTOM,
         SOUND_UTMANING_NOM,
-        SOUNDBOARD_URLS.applause,
-        SOUNDBOARD_URLS.mrb_magic,
-        SOUNDBOARD_URLS.mrb_ohno,
-        SOUNDBOARD_URLS.aglab_skrattar,
-        SOUNDBOARD_URLS.oh,
-        SOUNDBOARD_URLS.fuckedup,
+        ...Object.values(SOUNDBOARD_URLS),
         ...SOUNDBOARD_GROUPS.knocking,
         ...SOUNDBOARD_GROUPS.scary,
         ...SOUNDBOARD_GROUPS.discord
