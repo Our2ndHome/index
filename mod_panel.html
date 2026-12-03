@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Musikhjälpen Mod Panel</title>
+  <title>Musikhjälpen Master Hub</title>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
   
   <!-- Firebase Realtime Engine -->
@@ -11,549 +11,520 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
   <style>
-    * { 
-      box-sizing: border-box; 
-    }
+    * { box-sizing: border-box; }
 
-    /* 🎨 CUSTOM SLEEK DARK SCROLLBAR */
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0b0b0d;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #27272a;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #ace600;
-    }
-
-    html, body {
+    body, html {
       margin: 0;
       padding: 0;
       width: 100%;
-      min-height: 100%;
+      height: 100%;
+      background-color: transparent;
+      font-family: 'Montserrat', Arial, sans-serif;
+    }
+
+    /* ========================================================
+       📺 1. STREAM OVERLAY VIEW (#overlay or default)
+       ======================================================== */
+    body.mode-overlay {
+      overflow: hidden;
+      background-color: transparent;
+    }
+
+    .overlay-frame {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      border: none;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    /* Layer Depth Order (Emote rain sits behind Schedule, Sponsors, Goals & Countdown) */
+    #layerAlerts    { z-index: 5; }
+    #layerSchedule  { z-index: 10; }
+    #layerGoals     { z-index: 15; }
+    #layerBossa     { z-index: 20; }
+    #layerUtmaning  { z-index: 25; }
+    #layerGiveaway  { z-index: 30; }
+
+    /* ========================================================
+       🎛️ 2. OBS DOCK: ZERO DEAD SPACE FLEX ARCHITECTURE
+       ======================================================== */
+    body.mode-panel {
       background-color: #0b0b0d;
       color: #ffffff;
-      font-family: 'Montserrat', Arial, sans-serif;
-      overflow-y: auto !important;
-      overflow-x: hidden;
-    }
-
-    /* 🧱 MAIN WRAPPER */
-    .panel-wrapper {
-      padding: 8px 8px 24px 8px;
+      height: 100vh;
+      box-sizing: border-box;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      width: 100%;
+      overflow-y: auto;
+      padding: 6px;
     }
 
-    /* TOP HEADER */
-    .mod-header {
-      background: #141418;
+    .dock-container {
+      width: 100%;
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-sizing: border-box;
+      flex: 1 1 auto;
+    }
+
+    .dock-master-header {
+      background: #111114;
       border: 1px solid #27272a;
       border-radius: 6px;
-      padding: 8px 12px;
+      padding: 6px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-shrink: 0;
-      width: 100%;
     }
 
-    .mod-title {
-      font-size: 12px;
+    .dock-master-title {
+      font-size: 11px;
       font-weight: 900;
+      color: #ffffff;
       letter-spacing: 0.5px;
+      text-transform: uppercase;
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    .status-group {
-      display: flex;
-      gap: 6px;
-    }
-
-    .status-pill {
+    .badge-hub {
+      background: #ffffff;
+      color: #000000;
       font-size: 9px;
       font-weight: 900;
-      padding: 2px 6px;
+      padding: 1px 5px;
       border-radius: 3px;
-      background: #1c381c;
-      color: #ace600;
-      border: 1px solid rgba(172, 230, 0, 0.4);
     }
 
-    .status-pill.offline {
-      background: #27272a;
-      color: #71717a;
-      border-color: #3f3f46;
-    }
-
-    /* 🔄 FLUID ADAPTIVE LAYOUT (DRAG VERTICAL OR HORIZONTAL) */
-    .dashboard-layout {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 100%;
-    }
-
-    .controls-column {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 100%;
-    }
-
-    .schema-column {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* 💻 WIDE WINDOW (HORIZONTAL DOCK): 2 COLUMNS */
-    @media (min-width: 700px) {
-      .dashboard-layout {
-        flex-direction: row;
-        align-items: flex-start;
-      }
-      .controls-column {
-        flex: 1 1 350px;
-      }
-      .schema-column {
-        flex: 1 1 370px;
-      }
-    }
-
-    /* 🖥️ ULTRA-WIDE WINDOW (BOTTOM DOCK): 3 COLUMNS */
-    @media (min-width: 1080px) {
-      .controls-column {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        flex: 2 1 650px;
-      }
-      .sponsor-card {
-        grid-column: 1 / -1;
-      }
-      .schema-column {
-        flex: 1 1 380px;
-      }
-    }
-
-    /* CARDS */
-    .mod-card {
+    /* ⚔️ UTMANING QUICK CONTROLLER */
+    .dock-utmaning-box {
       background: #141418;
       border: 1px solid #27272a;
       border-radius: 6px;
-      padding: 10px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      width: 100%;
-      height: fit-content;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
-    .card-title {
-      font-size: 11px;
+    .utmaning-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .utmaning-header-label {
+      font-size: 10px;
       font-weight: 900;
       color: #a1a1aa;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      user-select: none;
     }
 
-    /* 🎚️ PIXEL-PERFECT CUSTOM RANGE SLIDER */
-    .vol-slider-wrapper {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    input[type="range"].custom-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 70px;
-      height: 5px;
-      background: linear-gradient(to right, #ace600 0%, #ace600 80%, #27272a 80%, #27272a 100%);
-      border-radius: 999px;
-      outline: none;
-      border: none;
-      margin: 0;
-      padding: 0;
-      cursor: pointer;
-      vertical-align: middle;
-    }
-
-    input[type="range"].custom-slider::-webkit-slider-runnable-track {
-      width: 100%;
-      height: 5px;
-      cursor: pointer;
-      border-radius: 999px;
-      border: none;
-    }
-
-    input[type="range"].custom-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      background: #ace600;
-      cursor: pointer;
-      margin-top: -4px;
-      box-shadow: 0 0 6px rgba(172, 230, 0, 0.6);
-      border: 1.5px solid #0b0b0d;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-    }
-
-    input[type="range"].custom-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-      box-shadow: 0 0 10px rgba(172, 230, 0, 0.9);
-    }
-
-    .vol-percentage-label {
-      font-size: 10px;
+    .badge-status {
+      font-size: 9px;
       font-weight: 900;
-      color: #ace600;
-      min-width: 30px;
-      text-align: right;
-      letter-spacing: 0.5px;
-      font-variant-numeric: tabular-nums;
-      user-select: none;
+      padding: 2px 6px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      background: #27272a;
+      color: #71717a;
     }
 
-    /* INPUTS & BUTTONS */
-    input, select, textarea {
-      width: 100%;
+    .badge-status.active {
+      background: #ff334b;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 51, 75, 0.6);
+      animation: pulseBadge 1.2s infinite;
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .utmaning-input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .utmaning-input {
+      flex: 1;
       background: #0b0b0d;
       border: 1px solid #27272a;
       border-radius: 4px;
       color: #ffffff;
       font-family: inherit;
       font-size: 11px;
-      padding: 7px 9px;
+      padding: 7px 10px;
       outline: none;
     }
 
-    input:focus, select:focus, textarea:focus {
+    .utmaning-input:focus {
       border-color: #ace600;
     }
 
-    .btn {
+    .btn-utmaning {
+      background: #ace600;
+      color: #0b0b0d;
       font-family: inherit;
       font-size: 11px;
       font-weight: 900;
       text-transform: uppercase;
       border: none;
       border-radius: 4px;
-      padding: 8px 10px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      transition: 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .btn-lime {
-      background: #ace600;
-      color: #0b0b0d;
-    }
-    .btn-lime:hover { background: #c2f524; }
-
-    .btn-red {
-      background: #ff334b;
-      color: #ffffff;
-    }
-    .btn-red:hover { background: #ff5266; }
-
-    .btn-dark {
-      background: #27272a;
-      color: #ffffff;
-    }
-    .btn-dark:hover { background: #3f3f46; }
-
-    /* TWITCH MOD ROW */
-    .duration-pills {
-      display: flex;
-      gap: 4px;
-      overflow-x: auto;
-    }
-
-    .pill-btn {
-      flex: 1;
-      font-size: 9px;
-      padding: 5px 4px;
-      background: #1f1f23;
-      border: 1px solid #27272a;
-      color: #d4d4d8;
-      border-radius: 3px;
-      cursor: pointer;
-      font-weight: 800;
-      text-align: center;
-      white-space: nowrap;
-    }
-    .pill-btn.active {
-      background: #ace600;
-      color: #0b0b0d;
-      border-color: #ace600;
-    }
-
-    /* SOUNDBOARD GRID */
-    .sound-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-      gap: 6px;
-    }
-
-    .sound-pad {
-      background: #1f1f23;
-      border: 1px solid #27272a;
-      border-radius: 4px;
-      color: #ffffff;
-      padding: 10px 4px;
-      font-size: 9px;
-      font-weight: 800;
-      line-height: 1.15;
-      text-transform: uppercase;
+      padding: 8px 12px;
       cursor: pointer;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      text-align: center;
-      word-break: break-word;
-    }
-    .sound-pad:hover { border-color: #ace600; background: #27272a; }
-    .sound-pad:active { transform: scale(0.97); }
-
-    /* 🤝 SPONSOR HOLD GRID */
-    .sponsor-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
       gap: 6px;
-    }
-
-    .sponsor-btn {
-      background: #1f1f23;
-      border: 1px solid #27272a;
-      border-radius: 4px;
-      color: #e4e4e7;
-      padding: 9px 8px;
-      font-family: inherit;
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s ease;
+      transition: all 0.2s ease;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .sponsor-btn:hover {
-      border-color: #ace600;
-      background: #27272a;
-      color: #ffffff;
-    }
-    .sponsor-btn.is-held {
-      background: #ace600;
-      border-color: #ace600;
-      color: #0b0b0d;
-      font-weight: 900;
-      box-shadow: 0 0 10px rgba(172, 230, 0, 0.45);
     }
 
-    /* 📅 SCHEMA FRAME */
-    .schedule-native-frame {
+    .btn-utmaning:hover {
+      background: #c3f524;
+      transform: translateY(-1px);
+    }
+
+    .btn-utmaning.active {
+      background: #ff334b !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 12px rgba(255, 51, 75, 0.6);
+      animation: pulseBtn 1.2s infinite alternate;
+    }
+
+    @keyframes pulseBtn {
+      0% { transform: scale(1); }
+      100% { transform: scale(0.98); }
+    }
+
+    /* 🎯 BÖSSA: Fits up to Följare with no scrollbar */
+    #wrapperBossa {
+      flex: 0 0 355px;
+      height: 355px;
       width: 100%;
-      min-height: 480px;
-      height: 560px;
-      border: none;
-      background: transparent;
-      display: block;
+      border: 1px solid #27272a;
+      border-radius: 6px;
+      background: #141418;
+      overflow: hidden;
+      box-sizing: border-box;
+      flex-shrink: 0;
     }
 
-    /* TOAST ALERT */
-    #modToast {
-      position: fixed;
-      bottom: 16px;
-      right: 16px;
-      background: #ace600;
-      color: #0b0b0d;
-      padding: 8px 14px;
+    /* 🎯 SCHEMA: Automatically expands to fill all remaining height */
+    #wrapperSchedule {
+      flex: 1 1 auto;
+      min-height: 360px;
+      width: 100%;
+      border: 1px solid #27272a;
       border-radius: 6px;
-      font-size: 11px;
-      font-weight: 900;
-      display: none;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.8);
-      z-index: 99999;
+      background: #141418;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+
+    .stacked-panel-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: transparent;
+      box-sizing: border-box;
     }
   </style>
 </head>
 <body>
 
-  <div class="panel-wrapper">
+  <!-- ========================================================
+       📺 1. STREAM OVERLAY VIEW
+       ======================================================== -->
+  <div id="overlayContainer" style="display: none;">
+    <iframe id="layerAlerts" class="overlay-frame" allow="autoplay"></iframe>
+    <iframe id="layerSchedule" class="overlay-frame" allow="autoplay"></iframe>
+    <iframe id="layerGoals" class="overlay-frame" allow="autoplay"></iframe>
+    <iframe id="layerBossa" class="overlay-frame" allow="autoplay"></iframe>
+    <iframe id="layerUtmaning" class="overlay-frame" allow="autoplay"></iframe>
+    <iframe id="layerGiveaway" class="overlay-frame" allow="autoplay"></iframe>
+  </div>
 
-    <!-- HEADER -->
-    <div class="mod-header">
-      <div class="mod-title">
-        <span>🛡️ MODERATORPANEL</span>
-        <div class="status-group">
-          <span id="badgeStreamerbot" class="status-pill offline">ANSLUTER...</span>
-          <span id="badgeFirebase" class="status-pill offline">ANSLUTER...</span>
-        </div>
+  <!-- ========================================================
+       🎛️ 2. OBS DOCK CONTROLLER VIEW
+       ======================================================== -->
+  <div id="panelContainer" class="dock-container" style="display: none;">
+    
+    <!-- Header -->
+    <div class="dock-master-header">
+      <div class="dock-master-title">
+        <span>KONTROLLPANEL</span>
+        <span class="badge-hub">MASTER HUB</span>
       </div>
-      <div style="font-size: 10px; font-weight: 800; color: #a1a1aa;">MUSIKHJÄLPEN</div>
     </div>
 
-    <!-- 🔄 RESPONSIVE DASHBOARD LAYOUT -->
-    <div class="dashboard-layout">
-
-      <!-- COLUMN 1: INTERACTION & STREAM CONTROLS -->
-      <div class="controls-column">
-
-        <!-- 1. UTMANING & SKIPPA LÅT -->
-        <div class="mod-card">
-          <div class="card-title">
-            <span>⚔️ UTMANING & STRÖM</span>
-            <span id="badgeUtmaning" class="status-pill" style="background:#27272a; color:#a1a1aa; border:none;">AV</span>
-          </div>
-          <div style="display: flex; gap: 6px;">
-            <input type="text" id="inputUtmaning" placeholder="Skriv utmaning..." />
-            <button id="btnUtmaning" class="btn btn-lime" onclick="toggleUtmaning()">STARTA</button>
-          </div>
-          <button class="btn btn-dark" style="width: 100%;" onclick="skipSong()">⏭️ SKIPPA LÅT</button>
-        </div>
-
-        <!-- 2. TWITCH MODERATION -->
-        <div class="mod-card">
-          <div class="card-title">
-            <span>🔨 TWITCH MOD</span>
-            <span id="modModeLabel" style="font-size: 9px; color: #71717a;">KLIPPBOARD</span>
-          </div>
-          <input type="text" id="twitchUser" placeholder="@användarnamn..." />
-          <input type="text" id="twitchReason" placeholder="Anledning (valfritt)..." />
-          
-          <div class="duration-pills">
-            <button class="pill-btn" onclick="setDuration(1, this)">1s</button>
-            <button class="pill-btn active" onclick="setDuration(600, this)">10m</button>
-            <button class="pill-btn" onclick="setDuration(3600, this)">1h</button>
-            <button class="pill-btn" onclick="setDuration(86400, this)">24h</button>
-          </div>
-
-          <div style="display: flex; gap: 6px;">
-            <button class="btn btn-dark" style="flex: 1;" onclick="executeModAction('timeout')">⏱️ TIMEOUT</button>
-            <button class="btn btn-red" style="flex: 1;" onclick="executeModAction('ban')">🔨 BAN</button>
-          </div>
-        </div>
-
-        <!-- 3. MANUELL DONATION -->
-        <div class="mod-card">
-          <div class="card-title">
-            <span>💰 MANUELL DONATION</span>
-          </div>
-          <div style="display: flex; gap: 6px;">
-            <input type="text" id="donDonor" placeholder="Givare" style="flex: 2;" />
-            <input type="number" id="donAmount" min="1" step="1" placeholder="SEK" style="flex: 1;" />
-          </div>
-          <input type="text" id="donComment" placeholder="Kommentar..." />
-          <button class="btn btn-lime" onclick="sendManualDonation()">🚀 SKICKA DONATION</button>
-        </div>
-
-        <!-- 4. SOUNDBOARD (35 CUSTOM SOUNDS) -->
-        <div class="mod-card">
-          <div class="card-title">
-            <span>🔊 LJUDBRÄDA</span>
-            <div class="vol-slider-wrapper">
-              <input 
-                type="range" 
-                id="soundVol" 
-                class="custom-slider"
-                min="0" 
-                max="1" 
-                step="0.05" 
-                value="0.8" 
-                oninput="onSoundVolChange(this.value)" 
-              />
-              <span id="soundVolText" class="vol-percentage-label">80%</span>
-            </div>
-          </div>
-          <div class="sound-grid">
-            <button class="sound-pad" onclick="playSound('knocking')"><span>🚪</span><span>Knackning</span></button>
-            <button class="sound-pad" onclick="playSound('scary')"><span>👻</span><span>Läskigt</span></button>
-            <button class="sound-pad" onclick="playSound('discord')"><span>💬</span><span>Discord</span></button>
-            <button class="sound-pad" onclick="playSound('applause')"><span>👏</span><span>Applåder</span></button>
-            <button class="sound-pad" onclick="playSound('mrb_magic')"><span>✨</span><span>Magic</span></button>
-            <button class="sound-pad" onclick="playSound('mrb_ohno')"><span>😱</span><span>Oh No</span></button>
-            <button class="sound-pad" onclick="playSound('aglab_skrattar')"><span>😂</span><span>AGLab Skrattar</span></button>
-            <button class="sound-pad" onclick="playSound('oh')"><span>😮</span><span>Oh</span></button>
-            <button class="sound-pad" onclick="playSound('fuckedup')"><span>💀</span><span>Fucked Up</span></button>
-            <button class="sound-pad" onclick="playSound('qvartis_gloryhole')"><span>🕳️</span><span>Qvartis Gloryhole</span></button>
-            <button class="sound-pad" onclick="playSound('durkadurk')"><span>🎶</span><span>Don't Drop That</span></button>
-            <button class="sound-pad" onclick="playSound('aw')"><span>🥺</span><span>Aw</span></button>
-            <button class="sound-pad" onclick="playSound('thankyou_sb')"><span>🙏</span><span>Thank You</span></button>
-            <button class="sound-pad" onclick="playSound('they_ask')"><span>😔</span><span>How You Are</span></button>
-            <button class="sound-pad" onclick="playSound('trumpet')"><span>🎺</span><span>Trumpet</span></button>
-            <button class="sound-pad" onclick="playSound('uwu')"><span>🌸</span><span>UwU</span></button>
-            <button class="sound-pad" onclick="playSound('henke_ansikte')"><span>😎</span><span>Henke Ansikte</span></button>
-            <button class="sound-pad" onclick="playSound('radd_jag_blev')"><span>😨</span><span>Rädd Jag Blev</span></button>
-            <button class="sound-pad" onclick="playSound('ag_skriker')"><span>🗣️</span><span>AG Skriker</span></button>
-            <button class="sound-pad" onclick="playSound('froggy_sjunger')"><span>🐸</span><span>Froggy Sjunger</span></button>
-            <button class="sound-pad" onclick="playSound('oskyldig')"><span>😇</span><span>Oskyldig</span></button>
-            <button class="sound-pad" onclick="playSound('spruta_i_munnen')"><span>💦</span><span>Spruta I Munnen</span></button>
-            <button class="sound-pad" onclick="playSound('ooooo')"><span>🤔</span><span>Ööööö</span></button>
-            <button class="sound-pad" onclick="playSound('spruta_i_ansiktet')"><span>😳</span><span>Spruta I Ansiktet</span></button>
-            <button class="sound-pad" onclick="playSound('hellman_uwu')"><span>😽</span><span>Hellman uwu</span></button>
-            <button class="sound-pad" onclick="playSound('macken_kylskap')"><span>🧊</span><span>Macken Kylskåp</span></button>
-            <button class="sound-pad" onclick="playSound('vanten_pa_musen')"><span>🧤</span><span>Vanten På Musen</span></button>
-            <button class="sound-pad" onclick="playSound('tryck_in_den')"><span>👉</span><span>Tryck In Den</span></button>
-            <button class="sound-pad" onclick="playSound('golden_uwu')"><span>🏆</span><span>Golden UwU</span></button>
-            <button class="sound-pad" onclick="playSound('vem_gjorde_sa_dar')"><span>🤷</span><span>Vem Gjorde Så Där</span></button>
-            <button class="sound-pad" onclick="playSound('poss_poss')"><span>😘</span><span>Poss Poss</span></button>
-            <button class="sound-pad" onclick="playSound('oh_sa_gott')"><span>🤤</span><span>oh så gott</span></button>
-            <button class="sound-pad" onclick="playSound('kyckling')"><span>🍗</span><span>Kyckling</span></button>
-            <button class="sound-pad" onclick="playSound('my_som_sal')"><span>🦭</span><span>Säl</span></button>
-            <button class="sound-pad" onclick="playSound('ags_uwu')"><span>😻</span><span>Ag's uwu</span></button>
-          </div>
-        </div>
-
-        <!-- 5. SPONSOR HOLD CONTROLLER -->
-        <div class="mod-card sponsor-card">
-          <div class="card-title">
-            <span>🤝 SPONSORER (KLICKA FÖR ATT HÅLLA)</span>
-            <span id="badgeSponsorHold" class="status-pill offline">AUTO</span>
-          </div>
-          <div class="sponsor-grid" id="sponsorGrid"></div>
-        </div>
-
+    <!-- ⚔️ UTMANING QUICK CONTROLLER -->
+    <div class="dock-utmaning-box">
+      <div class="utmaning-top-row">
+        <span class="utmaning-header-label">⚔️ UTMANING</span>
+        <span id="utmaningStatusBadge" class="badge-status">AV</span>
       </div>
-
-      <!-- COLUMN 2: SCHEMA CONTROLLER -->
-      <div class="schema-column">
-        <iframe id="frameSchedule" class="schedule-native-frame" src="schedule.html#panel" scrolling="auto"></iframe>
+      <div class="utmaning-input-row">
+        <input type="text" id="utmaningCustomText" class="utmaning-input" placeholder="Skriv utmaning (t.ex. Gör 20 squats)..." />
+        <button id="btnToggleUtmaning" class="btn-utmaning" onclick="toggleUtmaning()">
+          <span id="btnUtmaningIcon">⚔️</span>
+          <span id="btnUtmaningText">STARTA UTMANING</span>
+        </button>
       </div>
+    </div>
 
+    <!-- 🎯 Snug Bössa Box (Fits up to Följare with no scrollbar) -->
+    <div id="wrapperBossa">
+      <iframe id="frameBossa" class="stacked-panel-frame"></iframe>
+    </div>
+
+    <!-- 🎯 Full-Height Schedule Box -->
+    <div id="wrapperSchedule">
+      <iframe id="frameSchedule" class="stacked-panel-frame"></iframe>
     </div>
 
   </div>
 
-  <div id="modToast">Status</div>
-
   <script>
+    const hash = window.location.hash.toLowerCase();
+    const isPanel = hash.includes('panel') || hash.includes('dock');
+    const cacheBust = Date.now();
+
     // ========================================================
-    // 📡 FIREBASE REALTIME SETUP
+    // 🔊 CENTRAL AUDIO ENGINE (ALL SOUNDS PLAY HERE IN OVERLAY)
+    // ========================================================
+    const SOUNDS_FOLDER = "sounds";
+
+    const CUSTOM_SOUND_FILES = [
+      "0.mp3", "1.mp3", "2.mp3", "3.mp3", "4.mp3",
+      "5.mp3", "6.mp3", "7.mp3", "8.mp3", "9.mp3"
+    ];
+
+    const SOUND_RAID = `${SOUNDS_FOLDER}/raid_alert.mp3`;
+    const SOUND_SUB_BITS_FOLLOW = `${SOUNDS_FOLDER}/ping_alert.mp3`;
+    const SOUND_UTMANING_CUSTOM = `${SOUNDS_FOLDER}/mrb_hello_utmaning.mp3`;
+    const SOUND_UTMANING_NOM = `${SOUNDS_FOLDER}/nom.mp3`;
+    const SOUND_UTMANING_FALLBACK = "https://assets.mixkit.co/active_storage/sfx/2018/2018-preview.mp3";
+
+    const SOUNDBOARD_GROUPS = {
+      knocking: [
+        `${SOUNDS_FOLDER}/door_knocking_soundboard.mp3`,
+        `${SOUNDS_FOLDER}/door_knocking2_soundboard.mp3`,
+        `${SOUNDS_FOLDER}/window_knocking_soundboard.mp3`
+      ],
+      scary: [
+        `${SOUNDS_FOLDER}/scary_sound1_soundboard.mp3`,
+        `${SOUNDS_FOLDER}/Phasmophobia_soundboard.mp3`,
+        `${SOUNDS_FOLDER}/scarysound3.mp3`,
+        `${SOUNDS_FOLDER}/scarysound3.mp3`
+      ],
+      discord: [
+        `${SOUNDS_FOLDER}/discord_notification_soundboard.mp3`
+      ]
+    };
+
+    const SOUNDBOARD_URLS = {
+      applause: `${SOUNDS_FOLDER}/applause_soundboard.mp3`,
+      mrb_magic: `${SOUNDS_FOLDER}/mrb_magic_soundboard.mp3`,
+      mrb_ohno: `${SOUNDS_FOLDER}/mrb_ohno_soundboard.mp3`,
+      aglab_skrattar: `${SOUNDS_FOLDER}/AGLabSkrattar.mp3`,
+      oh: `${SOUNDS_FOLDER}/oh_soundboard.mp3`,
+      fuckedup: `${SOUNDS_FOLDER}/fuckedup_soundboard.mp3`,
+      qvartis_gloryhole: `${SOUNDS_FOLDER}/QvartisGloryhole_soundboard.mp3`,
+      durkadurk: `${SOUNDS_FOLDER}/dontdropthatdurkadurkindian_soundboard.mp3`,
+      aw: `${SOUNDS_FOLDER}/Aw_soundboard.mp3`,
+      thankyou_sb: `${SOUNDS_FOLDER}/Thankyou_soundboard.mp3`,
+      they_ask: `${SOUNDS_FOLDER}/theyaskyouhowyouare_soundboard.mp3`,
+      trumpet: `${SOUNDS_FOLDER}/trumpet_soundboard.mp3`,
+      uwu: `${SOUNDS_FOLDER}/uwu_soundboard.mp3`,
+      henke_ansikte: `${SOUNDS_FOLDER}/henkeansikte_soundboard.mp3`,
+      radd_jag_blev: `${SOUNDS_FOLDER}/${encodeURIComponent('räddjagblev.mp3')}`,
+      ag_skriker: `${SOUNDS_FOLDER}/agskriker.mp3`,
+      froggy_sjunger: `${SOUNDS_FOLDER}/froggysjunger.mp3`,
+      oskyldig: `${SOUNDS_FOLDER}/oskyldig.mp3`,
+      spruta_i_munnen: `${SOUNDS_FOLDER}/Sprutaimunnen.mp3`,
+      ooooo: `${SOUNDS_FOLDER}/${encodeURIComponent('ööööö.mp3')}`,
+      spruta_i_ansiktet: `${SOUNDS_FOLDER}/sprutaiansiktet.mp3`,
+      hellman_uwu: `${SOUNDS_FOLDER}/hellmanuwu.mp3`,
+      macken_kylskap: `${SOUNDS_FOLDER}/${encodeURIComponent('mackenkylskåp.mp3')}`,
+      vanten_pa_musen: `${SOUNDS_FOLDER}/${encodeURIComponent('vantenpåmusen.mp3')}`,
+      tryck_in_den: `${SOUNDS_FOLDER}/tryckinden.mp3`,
+      golden_uwu: `${SOUNDS_FOLDER}/goldenuwu.mp3`,
+      vem_gjorde_sa_dar: `${SOUNDS_FOLDER}/${encodeURIComponent('vemgjordesådär.mp3')}`,
+      poss_poss: `${SOUNDS_FOLDER}/possposs.mp3`,
+      oh_sa_gott: `${SOUNDS_FOLDER}/ohsagott.mp3`,
+      kyckling: `${SOUNDS_FOLDER}/kyckling.mp3`,
+      my_som_sal: `${SOUNDS_FOLDER}/mysomsal.mp3`,
+      ags_uwu: `${SOUNDS_FOLDER}/agsuwu.mp3`
+    };
+
+    const soundFileList = CUSTOM_SOUND_FILES.map(f => `${SOUNDS_FOLDER}/${f}`);
+    let soundPool = [];
+    let lastPlayedSound = null;
+    let masterSoundboardVolume = 0.8;
+
+    function getNextDonationSound() {
+      if (!soundFileList || soundFileList.length === 0) return '';
+      if (soundFileList.length === 1) return soundFileList[0];
+
+      if (soundPool.length === 0) {
+        soundPool = [...soundFileList];
+        for (let i = soundPool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [soundPool[i], soundPool[j]] = [soundPool[j], soundPool[i]];
+        }
+        if (soundPool[soundPool.length - 1] === lastPlayedSound && soundPool.length > 1) {
+          [soundPool[soundPool.length - 1], soundPool[0]] = [soundPool[0], soundPool[soundPool.length - 1]];
+        }
+      }
+
+      const next = soundPool.pop();
+      lastPlayedSound = next;
+      return next;
+    }
+
+    if (!isPanel) {
+      const allPreloadFiles = [
+        ...soundFileList,
+        SOUND_RAID,
+        SOUND_SUB_BITS_FOLLOW,
+        SOUND_UTMANING_CUSTOM,
+        SOUND_UTMANING_NOM,
+        ...Object.values(SOUNDBOARD_URLS),
+        ...SOUNDBOARD_GROUPS.knocking,
+        ...SOUNDBOARD_GROUPS.scary,
+        ...SOUNDBOARD_GROUPS.discord
+      ];
+
+      allPreloadFiles.forEach(src => {
+        const a = new Audio();
+        a.preload = 'auto';
+        a.src = src;
+      });
+    }
+
+    function playMasterSound(type, soundKey = '', volume = null) {
+      if (isPanel) return;
+
+      let soundUrl = '';
+      let vol = 0.8;
+
+      if (type === 'donation') {
+        soundUrl = getNextDonationSound();
+        vol = 0.8;
+      } else if (type === 'raid') {
+        soundUrl = SOUND_RAID;
+        vol = 0.85;
+      } else if (type === 'sub' || type === 'bits' || type === 'follow') {
+        soundUrl = SOUND_SUB_BITS_FOLLOW;
+        vol = 0.65;
+      } else if (type === 'utmaning') {
+        soundUrl = SOUND_UTMANING_CUSTOM;
+        vol = 0.95;
+      } else if (type === 'utmaning_nom') {
+        soundUrl = SOUND_UTMANING_NOM;
+        vol = 0.95;
+      } else if (type === 'soundboard') {
+        if (typeof volume === 'number' && !isNaN(volume)) {
+          vol = Math.max(0, Math.min(1, volume));
+        } else {
+          vol = masterSoundboardVolume;
+        }
+
+        if (SOUNDBOARD_GROUPS[soundKey]) {
+          const list = SOUNDBOARD_GROUPS[soundKey];
+          soundUrl = list[Math.floor(Math.random() * list.length)];
+        } else {
+          soundUrl = SOUNDBOARD_URLS[soundKey] || '';
+        }
+      }
+
+      if (!soundUrl) return;
+
+      const audio = new Audio(soundUrl);
+      audio.volume = Math.max(0, Math.min(1, vol));
+      audio.play().catch(err => {
+        console.warn(`⚠️ [Master Audio] Could not play "${soundUrl}":`, err.message);
+        if (type === 'utmaning' && SOUND_UTMANING_FALLBACK) {
+          const fb = new Audio(SOUND_UTMANING_FALLBACK);
+          fb.volume = Math.max(0, Math.min(1, vol));
+          fb.play().catch(() => {});
+        }
+      });
+    }
+
+    // De-duplication handler (supports triggerId, soundId, and rapid fallback dedup)
+    const handledTriggerIds = new Set();
+    let lastUnnamedSoundKey = "";
+    let lastUnnamedSoundAt = 0;
+
+    function handleSoundRequest(soundType, soundKey, volume, triggerId) {
+      if (triggerId) {
+        if (handledTriggerIds.has(triggerId)) return;
+        handledTriggerIds.add(triggerId);
+        if (handledTriggerIds.size > 50) {
+          const first = handledTriggerIds.values().next().value;
+          handledTriggerIds.delete(first);
+        }
+      } else {
+        const keySig = `${soundType}:${soundKey || ''}`;
+        const now = Date.now();
+        if (keySig === lastUnnamedSoundKey && (now - lastUnnamedSoundAt) < 250) {
+          return;
+        }
+        lastUnnamedSoundKey = keySig;
+        lastUnnamedSoundAt = now;
+      }
+
+      playMasterSound(soundType, soundKey, volume);
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'PLAY_SOUND') {
+        handleSoundRequest(
+          event.data.soundType,
+          event.data.soundKey,
+          event.data.volume,
+          event.data.triggerId || event.data.soundId
+        );
+      }
+    });
+
+    let soundBroadcast = null;
+    try {
+      soundBroadcast = new BroadcastChannel('mh_sound_bus');
+      soundBroadcast.onmessage = (event) => {
+        if (event.data && event.data.type === 'PLAY_SOUND') {
+          handleSoundRequest(
+            event.data.soundType,
+            event.data.soundKey,
+            event.data.volume,
+            event.data.triggerId || event.data.soundId
+          );
+        }
+      };
+    } catch (e) {}
+
+    let utmaningChannel = null;
+    try {
+      utmaningChannel = new BroadcastChannel('mh_utmaning_channel');
+    } catch (e) {}
+
+    // ========================================================
+    // 📡 FIREBASE SETUP & REALTIME SYNC
     // ========================================================
     const FIREBASE_DATABASE_URL = "https://musikhjalpen-6306e-default-rtdb.europe-west1.firebasedatabase.app";
     const WRITE_SECRET = "Our2ndHomeSecret2026!";
@@ -562,657 +533,128 @@
       firebase.initializeApp({ databaseURL: FIREBASE_DATABASE_URL });
     }
     const db = firebase.database();
+    const utmaningDbRef = db.ref('utmaning');
+    let utmaningStateActive = false;
 
-    let isFirebaseConnected = false;
-    let isSbConnected = false;
-
-    let soundBus = null;
-    let utmaningBus = null;
-    let sponsorBus = null;
-    try { soundBus = new BroadcastChannel('mh_sound_bus'); } catch (e) {}
-    try { utmaningBus = new BroadcastChannel('mh_utmaning_channel'); } catch (e) {}
-    try { sponsorBus = new BroadcastChannel('mh_sponsor_control_bus'); } catch (e) {}
-
-    let toastTimer = null;
-    function showToast(msg, isError = false) {
-      const toast = document.getElementById('modToast');
-      if (!toast) return;
-      toast.textContent = msg;
-      toast.style.background = isError ? "#ff334b" : "#ace600";
-      toast.style.color = isError ? "#ffffff" : "#0b0b0d";
-      toast.style.display = 'block';
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2500);
-    }
-
-    function updateConnectionUI() {
-      const fbBadge = document.getElementById('badgeFirebase');
-      const sbBadge = document.getElementById('badgeStreamerbot');
-      const modeLabel = document.getElementById('modModeLabel');
-
-      if (fbBadge) {
-        fbBadge.className = isFirebaseConnected ? "status-pill" : "status-pill offline";
-        fbBadge.textContent = isFirebaseConnected ? "ONLINE" : "OFFLINE";
-      }
-
-      if (isSbConnected) {
-        if (sbBadge) {
-          sbBadge.className = "status-pill";
-          sbBadge.textContent = "STREAMER.BOT: ON";
-        }
-        if (modeLabel) {
-          modeLabel.textContent = "DIREKTLÄGE";
-          modeLabel.style.color = "#ace600";
-        }
-      } else if (isFirebaseConnected) {
-        if (sbBadge) {
-          sbBadge.className = "status-pill";
-          sbBadge.textContent = "FJÄRRKÖ: REDO";
-        }
-        if (modeLabel) {
-          modeLabel.textContent = "VIA SERVER";
-          modeLabel.style.color = "#ace600";
-        }
-      } else {
-        if (sbBadge) {
-          sbBadge.className = "status-pill offline";
-          sbBadge.textContent = "STREAMER.BOT: OFF";
-        }
-        if (modeLabel) {
-          modeLabel.textContent = "KLIPPBOARD";
-          modeLabel.style.color = "#71717a";
-        }
-      }
-    }
-
-    db.ref('.info/connected').on('value', (snap) => {
-      isFirebaseConnected = Boolean(snap.val());
-      updateConnectionUI();
-    });
-
-    // ========================================================
-    // 🤝 SPONSOR HOLD CONTROLLER
-    // ========================================================
-    const DEFAULT_SPONSORS = [
-      "sponsors/DisgustingFoodMuseum_Sponsor.png",
-      "sponsors/ElinPK_Sponsor.png",
-      "sponsors/EscapeHouse_Sponsor.png",
-      "sponsors/RandomNerd_Sponsor.png"
-    ];
-
-    let sponsorList = [...DEFAULT_SPONSORS];
-    let heldSponsorFile = null;
-
-    function isMhLogo(urlOrName) {
-      if (!urlOrName) return false;
-      const lower = String(urlOrName).toLowerCase();
-      return lower.includes('musikhjalpen') || lower.includes('musikhjälpen');
-    }
-
-    function getSponsorFilenameKey(urlOrName) {
-      if (!urlOrName) return '';
-      try {
-        return decodeURIComponent(String(urlOrName).split('/').pop().split('?')[0]).trim().toLowerCase();
-      } catch (e) {
-        return String(urlOrName).trim().toLowerCase();
-      }
-    }
-
-    function formatSponsorLabel(urlOrName) {
-      let name = '';
-      try {
-        name = decodeURIComponent(String(urlOrName).split('/').pop().split('?')[0]);
-      } catch (e) {
-        name = String(urlOrName);
-      }
-      name = name.replace(/\.(png|jpe?g|svg|webp)$/i, '');
-      name = name.replace(/[_-]?sponsor\d*$/i, '');
-      name = name.replace(/[_-]+/g, ' ');
-      name = name.replace(/([a-zåäö])([A-ZÅÄÖ])/g, '$1 $2');
-      return name.trim() || 'Sponsor';
-    }
-
-    function renderSponsorButtons() {
-      const grid = document.getElementById('sponsorGrid');
-      const badge = document.getElementById('badgeSponsorHold');
-      if (!grid) return;
-
-      if (badge) {
-        if (heldSponsorFile) {
-          badge.className = "status-pill";
-          badge.textContent = "LÅST";
-        } else {
-          badge.className = "status-pill offline";
-          badge.textContent = "AUTO";
-        }
-      }
-
-      grid.innerHTML = '';
-      sponsorList.forEach(url => {
-        const fileKey = getSponsorFilenameKey(url);
-        const label = formatSponsorLabel(url);
-        const isHeld = (heldSponsorFile === fileKey);
-
-        const btn = document.createElement('button');
-        btn.className = `sponsor-btn${isHeld ? ' is-held' : ''}`;
-        btn.title = isHeld ? `Klicka för att släppa (${label})` : `Klicka för att visa & hålla ${label}`;
-        btn.textContent = isHeld ? `🔒 ${label}` : label;
-        btn.addEventListener('click', () => toggleSponsorHold(fileKey, label));
-        grid.appendChild(btn);
-      });
-    }
-
-    function toggleSponsorHold(fileKey, displayLabel) {
-      const nextLocked = (heldSponsorFile === fileKey) ? null : fileKey;
-      heldSponsorFile = nextLocked;
-      renderSponsorButtons();
-
-      db.ref('sponsor_control').set({
-        lockedFile: nextLocked,
-        timestamp: Date.now(),
-        secret: WRITE_SECRET
-      }).then(() => {
-        if (nextLocked) {
-          showToast(`🔒 Håller sponsor: ${displayLabel}`);
-        } else {
-          showToast("🔄 Sponsorrotation återupptagen (AUTO)");
-        }
-      }).catch(err => {
-        showToast("❌ Kunde inte ändra sponsor: " + err.message, true);
-      });
-
-      if (sponsorBus) {
-        try {
-          sponsorBus.postMessage({ type: 'SPONSOR_HOLD_UPDATE', lockedFile: nextLocked });
-        } catch (e) {}
-      }
-    }
-
-    db.ref('schedule_data/autoSponsors').on('value', (snap) => {
-      const val = snap.val();
-      if (Array.isArray(val) && val.length > 0) {
-        const filtered = val.filter(u => !isMhLogo(u));
-        if (filtered.length > 0) {
-          sponsorList = filtered;
-          renderSponsorButtons();
-        }
-      }
-    });
-
-    db.ref('sponsor_control').on('value', (snap) => {
-      const val = snap.val();
-      heldSponsorFile = (val && val.lockedFile) ? getSponsorFilenameKey(val.lockedFile) : null;
-      renderSponsorButtons();
-    }, (err) => {
-      console.warn("⚠️ Firebase sponsor_control listener error:", err.message);
-    });
-
-    renderSponsorButtons();
-
-    // ========================================================
-    // 🔊 SOUNDBOARD VOLUME CONTROLLER & STORAGE
-    // ========================================================
-    let volumeDebounceTimer = null;
-
-    function updateVolumeUI(vol) {
-      const safeVol = isNaN(vol) ? 0.8 : Math.max(0, Math.min(1, vol));
-      const pct = Math.round(safeVol * 100);
-      const slider = document.getElementById('soundVol');
-      const label = document.getElementById('soundVolText');
-
-      if (slider) {
-        slider.value = safeVol;
-        slider.style.background = `linear-gradient(to right, #ace600 0%, #ace600 ${pct}%, #27272a ${pct}%, #27272a 100%)`;
-      }
-      if (label) label.textContent = pct + '%';
-    }
-
-    function onSoundVolChange(val) {
-      const num = parseFloat(val);
-      const vol = isNaN(num) ? 0.8 : Math.max(0, Math.min(1, num));
-      updateVolumeUI(vol);
-
-      try {
-        localStorage.setItem('mh_soundboard_volume', vol.toString());
-      } catch (e) {}
-
-      clearTimeout(volumeDebounceTimer);
-      volumeDebounceTimer = setTimeout(() => {
-        db.ref('soundboard/volume').set({
-          volume: vol,
-          secret: WRITE_SECRET
-        }).catch(err => showToast("Kunde inte spara volym: " + err.message, true));
-      }, 150);
-    }
-
-    try {
-      const savedVol = localStorage.getItem('mh_soundboard_volume');
-      const v = (savedVol !== null) ? parseFloat(savedVol) : 0.8;
-      updateVolumeUI(v);
-    } catch (e) {}
-
+    // Listen to real-time volume changes (supports both number and { volume } object)
     db.ref('soundboard/volume').on('value', (snap) => {
       const raw = snap.val();
-      const val = (raw && typeof raw === 'object') ? raw.volume : raw;
-      if (typeof val === 'number' && !isNaN(val)) {
-        const slider = document.getElementById('soundVol');
-        if (!slider || document.activeElement !== slider) {
-          updateVolumeUI(val);
-        }
+      const v = (raw && typeof raw === 'object') ? raw.volume : raw;
+      if (typeof v === 'number' && !isNaN(v)) {
+        masterSoundboardVolume = Math.max(0, Math.min(1, v));
       }
     });
 
-    // ========================================================
-    // 📏 AUTO-FIT HEIGHT & MOUSE-WHEEL FORWARDING
-    // ========================================================
-    function adjustScheduleHeight() {
-      const frame = document.getElementById('frameSchedule');
-      if (!frame) return;
+    // Listen to Soundboard triggers via Firebase (clock-skew safe)
+    let isInitialSoundLoad = true;
+    let lastFbSoundId = "";
 
-      try {
-        const doc = frame.contentDocument || frame.contentWindow.document;
-        if (!doc || !doc.body) return;
+    if (!isPanel) {
+      db.ref('soundboard/trigger').on('value', (snapshot) => {
+        const val = snapshot.val();
 
-        const container = doc.getElementById('panelRoot') || doc.body.firstElementChild || doc.body;
-        const measuredH = container.scrollHeight || container.offsetHeight || 0;
-
-        if (measuredH > 150) {
-          frame.style.height = (measuredH + 16) + 'px';
+        if (isInitialSoundLoad) {
+          isInitialSoundLoad = false;
+          if (val) lastFbSoundId = val.triggerId || ('fb-' + (val.timestamp || ''));
+          return;
         }
-      } catch (e) {
-        frame.style.height = '560px';
-      }
-    }
 
-    window.addEventListener('message', (event) => {
-      if (event.data && event.data.type === 'SCHEDULE_HEIGHT' && typeof event.data.height === 'number') {
-        const frame = document.getElementById('frameSchedule');
-        if (frame && event.data.height > 150) {
-          frame.style.height = (event.data.height + 16) + 'px';
+        if (val && val.sound) {
+          const tid = val.triggerId || ('fb-' + val.timestamp);
+          if (tid === lastFbSoundId) return;
+          lastFbSoundId = tid;
+
+          handleSoundRequest('soundboard', val.sound, val.volume, tid);
         }
-      }
-    });
-
-    function setupIframeWheelForwarding() {
-      const frame = document.getElementById('frameSchedule');
-      if (!frame) return;
-
-      try {
-        const frameDoc = frame.contentDocument || frame.contentWindow.document;
-        if (frameDoc) {
-          frameDoc.addEventListener('wheel', (e) => {
-            window.scrollBy({ top: e.deltaY, behavior: 'auto' });
-          }, { passive: true });
-        }
-      } catch (e) {}
-    }
-
-    const frameSchedule = document.getElementById('frameSchedule');
-    if (frameSchedule) {
-      frameSchedule.addEventListener('load', () => {
-        adjustScheduleHeight();
-        setupIframeWheelForwarding();
-
-        try {
-          if (frameSchedule.contentDocument) {
-            frameSchedule.contentDocument.addEventListener('click', () => {
-              setTimeout(adjustScheduleHeight, 150);
-            });
-          }
-        } catch (e) {}
+      }, (err) => {
+        console.warn("⚠️ [Master Hub] Soundboard listener error:", err.message);
       });
     }
 
-    window.addEventListener('resize', adjustScheduleHeight);
+    function updateUtmaningUI(isActive) {
+      utmaningStateActive = isActive;
+      const btn = document.getElementById('btnToggleUtmaning');
+      const badge = document.getElementById('utmaningStatusBadge');
+      const icon = document.getElementById('btnUtmaningIcon');
+      const text = document.getElementById('btnUtmaningText');
 
-    // ========================================================
-    // 🤖 STREAMER.BOT DIRECT WEBSOCKET (OPTIONAL FOR HOST PC)
-    // ========================================================
-    const SB_WS_URL = "ws://127.0.0.1:8080/";
-    let sbWs = null;
-    let sbReconnectTimer = null;
-    let sbHelloTimer = null;
-    const pendingSbRequests = new Map();
+      if (!btn) return;
 
-    function scheduleSbReconnect() {
-      if (sbReconnectTimer) return;
-      sbReconnectTimer = setTimeout(() => {
-        sbReconnectTimer = null;
-        connectStreamerbot();
-      }, 6000);
-    }
-
-    function connectStreamerbot() {
-      if (sbWs && (sbWs.readyState === WebSocket.CONNECTING || sbWs.readyState === WebSocket.OPEN)) {
-        return;
-      }
-
-      try {
-        sbWs = new WebSocket(SB_WS_URL);
-      } catch (e) {
-        scheduleSbReconnect();
-        return;
-      }
-
-      sbWs.onopen = () => {
-        clearTimeout(sbHelloTimer);
-        sbHelloTimer = setTimeout(() => {
-          if (!isSbConnected && sbWs && sbWs.readyState === WebSocket.OPEN) {
-            isSbConnected = true;
-            updateConnectionUI();
-          }
-        }, 500);
-      };
-
-      sbWs.onmessage = (event) => {
-        try {
-          const msg = JSON.parse(event.data);
-
-          if (msg.request === "Hello") {
-            clearTimeout(sbHelloTimer);
-            if (msg.authentication) {
-              console.error("❌ [Streamer.bot] Authentication is enabled, but Mod Panel expects no password.");
-              return;
-            }
-            isSbConnected = true;
-            updateConnectionUI();
-            return;
-          }
-
-          if (msg.id && pendingSbRequests.has(msg.id)) {
-            const { resolve, timer } = pendingSbRequests.get(msg.id);
-            clearTimeout(timer);
-            pendingSbRequests.delete(msg.id);
-            resolve(msg);
-          }
-        } catch (e) {}
-      };
-
-      sbWs.onclose = () => {
-        clearTimeout(sbHelloTimer);
-        isSbConnected = false;
-        updateConnectionUI();
-        pendingSbRequests.forEach(({ reject, timer }) => {
-          clearTimeout(timer);
-          reject(new Error("Connection closed"));
-        });
-        pendingSbRequests.clear();
-        scheduleSbReconnect();
-      };
-
-      sbWs.onerror = () => {
-        try { sbWs.close(); } catch (e) {}
-      };
-    }
-
-    connectStreamerbot();
-    updateConnectionUI();
-
-    function sendToStreamerbot(actionName, args) {
-      return new Promise((resolve) => {
-        if (!isSbConnected || !sbWs || sbWs.readyState !== WebSocket.OPEN) {
-          return resolve(false);
-        }
-
-        const id = "mod-" + Math.random().toString(36).substring(2, 9);
-        const timer = setTimeout(() => {
-          if (pendingSbRequests.has(id)) {
-            pendingSbRequests.delete(id);
-            resolve(false);
-          }
-        }, 2500);
-
-        pendingSbRequests.set(id, {
-          resolve: (res) => resolve(Boolean(res && (!res.status || res.status === "ok"))),
-          reject: () => resolve(false),
-          timer
-        });
-
-        try {
-          sbWs.send(JSON.stringify({
-            request: "DoAction",
-            action: { name: actionName },
-            args: args,
-            id: id
-          }));
-        } catch (e) {
-          clearTimeout(timer);
-          pendingSbRequests.delete(id);
-          resolve(false);
-        }
-      });
-    }
-
-    // ========================================================
-    // 🔨 TWITCH TIMEOUT & BAN EXECUTION (LOCAL + REMOTE RELAY)
-    // ========================================================
-    let selectedDuration = 600;
-
-    function setDuration(sec, btn) {
-      selectedDuration = sec;
-      document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-    }
-
-    async function executeModAction(type) {
-      const rawUser = document.getElementById('twitchUser').value.trim();
-      const user = rawUser.replace(/^@/, '');
-      const reason = document.getElementById('twitchReason').value.trim();
-
-      if (!user) {
-        alert("Fyll i ett användarnamn!");
-        return;
-      }
-
-      const chatCommand = (type === 'timeout')
-        ? `/timeout ${user} ${selectedDuration} ${reason}`.trim()
-        : `/ban ${user} ${reason}`.trim();
-
-      let sentDirectly = false;
-      if (isSbConnected) {
-        if (type === 'timeout') {
-          sentDirectly = await sendToStreamerbot("Twitch Timeout", {
-            user: user,
-            duration: selectedDuration,
-            reason: reason || "Timeout via Mod Panel",
-            command: chatCommand
-          });
-        } else {
-          sentDirectly = await sendToStreamerbot("Twitch Ban", {
-            user: user,
-            reason: reason || "Banned via Mod Panel",
-            command: chatCommand
-          });
-        }
-      }
-
-      // If not executed directly via local WS, Streamer.bot's central C# listener executes it via /moderation
-      try {
-        await db.ref('moderation').push({
-          type: type,
-          user: user,
-          duration: selectedDuration,
-          reason: reason,
-          command: chatCommand,
-          executed: sentDirectly,
-          executedByStreamerbot: sentDirectly,
-          timestamp: Date.now(),
-          secret: WRITE_SECRET
-        });
-
-        if (sentDirectly) {
-          showToast(`⚡ Utförde direkt: ${type.toUpperCase()} på ${user}!`);
-        } else {
-          showToast(`⚡ Skickade ${type.toUpperCase()} på ${user} till Twitch!`);
-        }
-      } catch (err) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(chatCommand)
-            .then(() => showToast(`📋 Kopierade (offline): ${chatCommand}`))
-            .catch(() => showToast(`❌ Kunde inte skicka ${type}: ${err.message}`, true));
-        } else {
-          showToast(`❌ Kunde inte skicka ${type}: ${err.message}`, true);
-        }
-      }
-
-      document.getElementById('twitchUser').value = "";
-      document.getElementById('twitchReason').value = "";
-    }
-
-    // ========================================================
-    // ⚔️ UTMANING LOGIC
-    // ========================================================
-    let isUtmaningActive = false;
-    const utmRef = db.ref('utmaning');
-
-    function updateUtmaningUI(active) {
-      isUtmaningActive = active;
-      const btn = document.getElementById('btnUtmaning');
-      const badge = document.getElementById('badgeUtmaning');
-      if (!btn || !badge) return;
-
-      if (active) {
-        btn.textContent = "AVSLUTA";
-        btn.className = "btn btn-red";
+      if (isActive) {
+        btn.classList.add('active');
+        badge.classList.add('active');
         badge.textContent = "AKTIV";
-        badge.style.background = "#ff334b";
-        badge.style.color = "#ffffff";
+        icon.textContent = "🛑";
+        text.textContent = "AVSLUTA UTMANING";
       } else {
-        btn.textContent = "STARTA";
-        btn.className = "btn btn-lime";
+        btn.classList.remove('active');
+        badge.classList.remove('active');
         badge.textContent = "AV";
-        badge.style.background = "#27272a";
-        badge.style.color = "#a1a1aa";
+        icon.textContent = "⚔️";
+        text.textContent = "STARTA UTMANING";
       }
     }
 
     function toggleUtmaning() {
-      const inputEl = document.getElementById('inputUtmaning');
-      const text = inputEl ? inputEl.value.trim() : "";
-      const next = !isUtmaningActive;
+      const inputEl = document.getElementById('utmaningCustomText');
+      const customText = inputEl ? inputEl.value.trim() : "";
+      const nextActiveState = !utmaningStateActive;
 
-      if (next && !text) {
-        showToast("⚠️ Skriv en utmaning först!", true);
+      if (nextActiveState && !customText) {
         if (inputEl) inputEl.focus();
         return;
       }
 
       const payload = {
-        active: next,
-        text: text,
+        active: nextActiveState,
+        text: customText,
         timestamp: Date.now(),
         secret: WRITE_SECRET
       };
 
-      utmRef.set(payload).catch(err => {
-        showToast("❌ Kunde inte uppdatera utmaning: " + err.message, true);
+      utmaningDbRef.set(payload).catch(err => {
+        console.error("❌ [Master Hub] Could not update utmaning:", err.message);
       });
 
-      if (utmaningBus) {
-        try { utmaningBus.postMessage(payload); } catch (e) {}
+      if (utmaningChannel) {
+        try { utmaningChannel.postMessage(payload); } catch (e) {}
       }
+
+      updateUtmaningUI(nextActiveState);
     }
 
-    utmRef.on('value', snap => {
-      const val = snap.val();
+    utmaningDbRef.on('value', (snapshot) => {
+      const val = snapshot.val();
       if (val) {
         updateUtmaningUI(Boolean(val.active));
-        const inputEl = document.getElementById('inputUtmaning');
+        const inputEl = document.getElementById('utmaningCustomText');
         if (inputEl && document.activeElement !== inputEl && typeof val.text === 'string') {
           inputEl.value = val.text;
         }
       }
-    }, err => {
-      console.warn("⚠️ Firebase utmaning read error:", err.message);
+    }, (err) => {
+      console.warn("⚠️ [Master Hub] Utmaning listener error:", err.message);
     });
 
     // ========================================================
-    // ⏭️ SKIPPA LÅT (UNIFIED /spotify_control PATH)
+    // 🚀 ROUTING: DOCK CONTROLLER VS OVERLAY VIEW (CACHE-BUSTED)
     // ========================================================
-    let lastSkipTs = 0;
-    function skipSong() {
-      lastSkipTs = Math.max(Date.now(), lastSkipTs + 1);
-      db.ref('spotify_control').set({
-        action: 'skip',
-        timestamp: lastSkipTs,
-        secret: WRITE_SECRET
-      }).then(() => {
-        showToast("⏭️ Begärde att skippa låt!");
-      }).catch(err => {
-        showToast("❌ Kunde inte skippa låt: " + err.message, true);
-      });
-    }
+    if (isPanel) {
+      document.body.classList.add('mode-panel');
+      document.getElementById('panelContainer').style.display = 'flex';
 
-    // ========================================================
-    // 💰 MANUELL DONATION TILL ALERTS
-    // ========================================================
-    let lastAlertTs = 0;
-    function sendManualDonation() {
-      const donor = document.getElementById('donDonor').value.trim() || "Givare";
-      const amount = parseFloat(String(document.getElementById('donAmount').value).replace(',', '.'));
-      const comment = document.getElementById('donComment').value.trim();
+      document.getElementById('frameBossa').src = `countdown_and_bossa.html?_cb=${cacheBust}#panel`;
+      document.getElementById('frameSchedule').src = `schedule.html?_cb=${cacheBust}#panel`;
+    } else {
+      document.body.classList.add('mode-overlay');
+      document.getElementById('overlayContainer').style.display = 'block';
 
-      if (!Number.isFinite(amount) || amount <= 0) {
-        showToast("⚠️ Ange ett giltigt belopp större än 0!", true);
-        return;
-      }
-
-      lastAlertTs = Math.max(Date.now(), lastAlertTs + 1);
-
-      db.ref('bossa').transaction((currentData) => {
-        const base = (currentData && typeof currentData === 'object') ? currentData : {};
-        return Object.assign({}, base, {
-          alertId: lastAlertTs,
-          donor: donor,
-          amount: amount,
-          diff: amount,
-          comment: comment,
-          type: 'donation',
-          alerts: [{ type: 'donation', donor: donor, amount: amount, comment: comment }],
-          secret: WRITE_SECRET
-        });
-      }).then(() => {
-        showToast("🚀 Donation skickad till stream!");
-        document.getElementById('donDonor').value = "";
-        document.getElementById('donAmount').value = "";
-        document.getElementById('donComment').value = "";
-      }).catch(err => {
-        showToast("❌ Kunde inte skicka donation: " + err.message, true);
-      });
-    }
-
-    // ========================================================
-    // 🔊 SOUNDBOARD SYSTEM (TRIGGERS IN OVERLAY.HTML)
-    // ========================================================
-    function playSound(key) {
-      const slider = document.getElementById('soundVol');
-      const rawVol = slider ? parseFloat(slider.value) : 0.8;
-      const vol = isNaN(rawVol) ? 0.8 : Math.max(0, Math.min(1, rawVol));
-      const triggerId = "sb-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6);
-
-      db.ref('soundboard/trigger').set({
-        sound: key,
-        volume: vol,
-        triggerId: triggerId,
-        timestamp: Date.now(),
-        secret: WRITE_SECRET
-      }).catch(err => {
-        showToast("❌ Kunde inte spela ljud: " + err.message, true);
-      });
-
-      if (soundBus) {
-        try {
-          soundBus.postMessage({
-            type: 'PLAY_SOUND',
-            soundType: 'soundboard',
-            soundKey: key,
-            volume: vol,
-            triggerId: triggerId
-          });
-        } catch (e) {}
-      }
-
-      showToast(`Spelar: ${key.toUpperCase()} (${Math.round(vol * 100)}%)`);
+      document.getElementById('layerAlerts').src = `alerts.html?_cb=${cacheBust}`;
+      document.getElementById('layerSchedule').src = `schedule.html?_cb=${cacheBust}#overlay`;
+      document.getElementById('layerGoals').src = `goals.html?_cb=${cacheBust}#overlay`;
+      document.getElementById('layerBossa').src = `countdown_and_bossa.html?_cb=${cacheBust}#overlay`;
+      document.getElementById('layerUtmaning').src = `utmaningar.html?_cb=${cacheBust}#overlay`;
+      document.getElementById('layerGiveaway').src = `giveaway.html?_cb=${cacheBust}#overlay`;
     }
   </script>
 </body>
