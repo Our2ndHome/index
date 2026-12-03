@@ -416,26 +416,66 @@
       });
     }
 
+    function playAudioWithFallback(candidates, vol, fallbackUrl = '') {
+      const queue = candidates.filter(Boolean);
+      const safeVol = Math.max(0, Math.min(1, vol));
+      if (queue.length === 0) return;
+
+      const tryNext = (idx) => {
+        if (idx >= queue.length) {
+          if (fallbackUrl) {
+            const fb = new Audio(fallbackUrl);
+            fb.volume = safeVol;
+            fb.play().catch(() => {});
+          }
+          return;
+        }
+
+        const url = queue[idx];
+        const audio = new Audio(url);
+        audio.volume = safeVol;
+        let advanced = false;
+
+        const failAndRetry = (reason, errName = '') => {
+          if (advanced) return;
+          advanced = true;
+          console.warn(`⚠️ [Master Audio] Could not play "${url}": ${reason}`);
+          if (errName === 'NotAllowedError') return;
+          tryNext(idx + 1);
+        };
+
+        audio.addEventListener('error', () => failAndRetry('Load error (404/format)'));
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(err => failAndRetry(err.message, err.name));
+        }
+      };
+
+      tryNext(0);
+    }
+
     function playMasterSound(type, soundKey = '', volume = null) {
       if (isPanel) return;
 
-      let soundUrl = '';
+      let candidates = [];
       let vol = 0.8;
+      let fallback = '';
 
       if (type === 'donation') {
-        soundUrl = getNextDonationSound();
+        candidates = [getNextDonationSound()];
         vol = 0.8;
       } else if (type === 'raid') {
-        soundUrl = SOUND_RAID;
+        candidates = [SOUND_RAID];
         vol = 0.85;
       } else if (type === 'sub' || type === 'bits' || type === 'follow') {
-        soundUrl = SOUND_SUB_BITS_FOLLOW;
+        candidates = [SOUND_SUB_BITS_FOLLOW];
         vol = 0.65;
       } else if (type === 'utmaning') {
-        soundUrl = SOUND_UTMANING_CUSTOM;
+        candidates = [SOUND_UTMANING_CUSTOM];
         vol = 0.95;
+        fallback = SOUND_UTMANING_FALLBACK;
       } else if (type === 'utmaning_nom') {
-        soundUrl = SOUND_UTMANING_NOM;
+        candidates = [SOUND_UTMANING_NOM];
         vol = 0.95;
       } else if (type === 'soundboard') {
         if (typeof volume === 'number' && !isNaN(volume)) {
@@ -445,25 +485,19 @@
         }
 
         if (SOUNDBOARD_GROUPS[soundKey]) {
-          const list = SOUNDBOARD_GROUPS[soundKey];
-          soundUrl = list[Math.floor(Math.random() * list.length)];
+          const shuffled = [...SOUNDBOARD_GROUPS[soundKey]];
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          }
+          candidates = shuffled;
         } else {
-          soundUrl = SOUNDBOARD_URLS[soundKey] || '';
+          const single = SOUNDBOARD_URLS[soundKey] || '';
+          if (single) candidates = [single];
         }
       }
 
-      if (!soundUrl) return;
-
-      const audio = new Audio(soundUrl);
-      audio.volume = Math.max(0, Math.min(1, vol));
-      audio.play().catch(err => {
-        console.warn(`⚠️ [Master Audio] Could not play "${soundUrl}":`, err.message);
-        if (type === 'utmaning' && SOUND_UTMANING_FALLBACK) {
-          const fb = new Audio(SOUND_UTMANING_FALLBACK);
-          fb.volume = Math.max(0, Math.min(1, vol));
-          fb.play().catch(() => {});
-        }
-      });
+      playAudioWithFallback(candidates, vol, fallback);
     }
 
     // De-duplication handler (supports triggerId, soundId, and rapid fallback dedup)
